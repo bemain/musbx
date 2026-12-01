@@ -42,15 +42,12 @@ class LoopSlider extends StatelessWidget {
       child: RangeSlider(
         padding: EdgeInsets.symmetric(horizontal: 20),
         labels: RangeLabels(
-          (playback.loopSection?.start ?? Duration.zero).toString().substring(
-            2,
-            10,
+          _label(playback.loopSection?.start ?? Duration.zero),
+          _label(
+            playback.loopSection?.end ??
+                playback.duration ??
+                Duration(seconds: 1),
           ),
-          (playback.loopSection?.end ??
-                  playback.duration ??
-                  Duration(seconds: 1))
-              .toString()
-              .substring(2, 10),
         ),
         min: 0,
         max: playback.duration?.inMilliseconds.toDouble() ?? 1.0,
@@ -274,4 +271,11 @@ class LoopSectionThumbShape extends RangeSliderThumbShape {
         ..strokeCap = StrokeCap.round,
     );
   }
+}
+
+/// [duration] as "mm:ss.cc", with the hours in front when there are any.
+String _label(Duration duration) {
+  final String full = "$duration"; // h:mm:ss.ffffff
+  final String centiseconds = full.substring(0, full.length - 4);
+  return duration.inHours == 0 ? centiseconds.substring(2) : centiseconds;
 }
