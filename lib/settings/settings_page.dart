@@ -147,8 +147,13 @@ class SettingsPage extends StatelessWidget {
                   },
                 ),
               ),
-              if (!context.read<EntitlementRepository>().hasPremium)
-                ListTile(
+              ListenableBuilder(
+                listenable: context.read<EntitlementRepository>(),
+                builder: (context, child) =>
+                    context.read<EntitlementRepository>().hasPremium
+                    ? const SizedBox()
+                    : child!,
+                child: ListTile(
                   leading: Icon(Symbols.workspace_premium),
                   title: Text("Get Premium"),
                   onTap: () async {
@@ -158,6 +163,7 @@ class SettingsPage extends StatelessWidget {
                     );
                   },
                 ),
+              ),
               ListTile(
                 leading: Icon(Symbols.campaign),
                 title: Text("Announcements & Feedback"),
