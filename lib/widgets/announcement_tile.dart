@@ -146,16 +146,32 @@ class _AnnouncementTileState extends State<AnnouncementTile> {
                                 .where((response) => response.isNotEmpty)
                                 .toList();
 
+                            bool hasFailed = false;
                             for (final response in responses) {
                               final res = await feedback.respond(
                                 announcement,
                                 response,
                               );
                               if (res case Failure(:final error)) {
+                                hasFailed = true;
                                 debugPrint(
                                   "[Feedback] Sending feedback failed: $error",
                                 );
                               }
+                            }
+
+                            if (hasFailed) {
+                              if (context.mounted) {
+                                showAlertSnackBar(
+                                  context,
+                                  leading: Icon(Symbols.error),
+                                  title: Text(
+                                    "Your response couldn't be sent. "
+                                    "Please try again.",
+                                  ),
+                                );
+                              }
+                              return;
                             }
 
                             if (context.mounted) {
