@@ -139,14 +139,28 @@ class DroneRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _onPitchesChanged() => _pendingTones = _updateTones();
+  bool _isDisposed = false;
+
+  /// Queued behind the previous update, since [AudioEngineService.setTones]
+  /// replaces the group it is given: two running at once would both replace
+  /// the same group, and the voices of the one that finished first would keep
+  /// sounding untracked.
+  Future<void> _onPitchesChanged() =>
+      _pendingTones = _pendingTones.then((_) => _updateTones());
 
   Future<void> _updateTones() async {
-    _tones = await _audioEngine.setTones(
-      _tones,
-      [for (final pitch in pitches) pitch.frequency],
-      waveform,
-    );
+    if (_isDisposed) return;
+    try {
+      _tones = await _audioEngine.setTones(
+        _tones,
+        [for (final pitch in pitches) pitch.frequency],
+        waveform,
+      );
+    } on Exception catch (e) {
+      debugPrint("[DRONE] Updating tones failed; $e");
+      return;
+    }
+    if (_isDisposed) return;
     if (isPlaying) _audioEngine.resume(_tones);
     if (intervals.isEmpty) pause();
     notifyListeners();
@@ -154,6 +168,7 @@ class DroneRepository extends ChangeNotifier {
 
   @override
   void dispose() {
+    _isDisposed = true;
     unawaited(
       _pendingTones.then((_) => _audioEngine.stop(_tones)),
     );
