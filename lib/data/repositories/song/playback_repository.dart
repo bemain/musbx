@@ -354,8 +354,21 @@ class PlaybackRepository extends ChangeNotifier {
   ///
   /// [files] maps each part to its audio, or holds a single `null` entry to
   /// play the song as one sound.
+  ///
+  /// Runs after any load already in progress, since two at once would each
+  /// find nothing loaded and the first sound would be left playing untracked.
   @useResult
   Future<Result<void>> load(
+    Song song,
+    Map<Part?, File> files, {
+    SongPreferences? preferences,
+  }) => _lastLoad = _lastLoad.then(
+    (_) => _load(song, files, preferences: preferences),
+  );
+
+  Future<Result<void>> _lastLoad = Future.value(Result.ok(null));
+
+  Future<Result<void>> _load(
     Song song,
     Map<Part?, File> files, {
     SongPreferences? preferences,

@@ -35,6 +35,12 @@ class AudioEngineService {
   /// equalizer, so a demixed song filters its mix once rather than every part.
   /// Filtering each part separately is too slow to keep up, and stutters.
   SongPartsGroup createSound(Map<Part?, AudioSource> sources) {
+    // Created first, so that failing leaves no bus or voices behind.
+    final SoundHandle groupHandle = _soLoud.createVoiceGroup();
+    if (groupHandle.isError) {
+      throw Exception("Failed to create voice group");
+    }
+
     final Bus bus = _soLoud.createMixingBus();
     // Filters only reach voices started after they are activated.
     bus.filters.pitchShiftFilter.activate();
@@ -49,12 +55,6 @@ class AudioEngineService {
           looping: true,
         ),
     };
-
-    // Create group
-    final SoundHandle groupHandle = _soLoud.createVoiceGroup();
-    if (groupHandle.isError) {
-      throw Exception("Failed to create voice group");
-    }
 
     _soLoud.addVoicesToGroup(
       groupHandle,
