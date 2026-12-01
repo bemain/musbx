@@ -56,6 +56,23 @@ void main() {
       );
     });
 
+    test("parses a slash bass with an accidental", () {
+      expect(
+        Chord.tryParse("D/F#"),
+        const Chord(
+          PitchClass.d(),
+          ChordQuality.major,
+          bassNote: PitchClass.fSharp(),
+        ),
+      );
+      expect(Chord.tryParse("C/B♭")?.root, const PitchClass.c());
+      expect(Chord.tryParse("C/B♭")?.bassNote, const PitchClass.bFlat());
+    });
+
+    test("returns null when the string does not start with a chord", () {
+      expect(Chord.tryParse("xC"), isNull);
+    });
+
     test("returns null for non-chords", () {
       expect(Chord.tryParse("N"), isNull);
       expect(Chord.tryParse(""), isNull);
@@ -80,6 +97,7 @@ void main() {
       "Cmaj9": "CΔ9",
       "Cm7b5": "Cm7♭5",
       "C/G": "C/G",
+      "D/F#": "D/F♯",
     };
     cases.forEach((input, expected) {
       expect(Chord.parse(input).toString(), expected, reason: input);
