@@ -147,10 +147,14 @@ class PlaybackRepository extends ChangeNotifier {
   ///
   /// Polled from the engine while playing, and always inside [loopSection].
   Duration get position => positionNotifier.value;
-  set position(Duration value) => positionNotifier.value = value;
+  set position(Duration value) => positionNotifier.value = _clamp(value);
   ValueNotifier<Duration> positionNotifier = ValueNotifier(Duration.zero);
 
   Duration _clamp(Duration position) {
+    if (position < Duration.zero) position = Duration.zero;
+    if (duration case final duration? when position > duration) {
+      position = duration;
+    }
     if (loopSection?.start != null && position < loopSection!.start!) {
       return loopSection!.start!;
     }
@@ -160,7 +164,7 @@ class PlaybackRepository extends ChangeNotifier {
     return position;
   }
 
-  /// Jump to [position], clamped into [loopSection].
+  /// Jump to [position], clamped into the song and into [loopSection].
   void seek(Duration position) {
     _updateState(position: _clamp(position));
   }
