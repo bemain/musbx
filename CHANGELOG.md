@@ -1,3 +1,43 @@
+## [1.16.1] - 2026-12-01
+
+### 🐛 Bug Fixes
+
+- *(ios)* Drop stale IosAwnCore pin from Package.resolved
+- Keep user-supplied audio in persistent storage
+- Scroll the demixer's instrument list on short screens
+- Stop metronome beats resetting the tapper and refetching announcements
+- Queue drone tone updates so no voice is left sounding
+- Replace finished demixing processes instead of reusing them
+- Ride out brief connection loss while following a job
+- Parse slash chords whose bass has an accidental
+- Make long-pressing a part solo it, and again restore the rest
+- Never cache a partially extracted waveform
+- Keep seeks and dragged positions within the song
+- Open an online search result once it is added
+- Remove a song fully, and don't refresh a closed options sheet
+- Keep the waveform zoom across playback changes
+- Tell the user when a poll response could not be sent
+- Update the metronome notification at fast tempos
+- Accept audio files with upper-case extensions
+- Show hours in loop labels for songs an hour or longer
+- Don't unload a song reopened after its load timed out
+- Hide "Get Premium" as soon as premium is bought
+- Start the tuner reliably and with no readings from a past visit
+- Show "Listening..." instead of an empty gauge during silence
+- Free audio resources when a song load fails or overlaps
+
+### 🚜 Refactor
+
+- Migrate from flutter/material to material_ui
+
+### 🎨 Styling
+
+- Format history_handler
+
+### ⚙️ Miscellaneous Tasks
+
+- *(android)* Upgrade AGP to 9.5.1 and Gradle to 9.6.0
+- Update material_plus to its material_ui release
 ## [1.16.0] - 2026-11-10
 
 ### 🚀 Features
@@ -101,6 +141,10 @@
 - Cover the data and domain layers
 - Cover analysis, services and the octave fix
 - Cover MusbxApiService host selection
+
+### ⚙️ Miscellaneous Tasks
+
+- *(release)* V1.16.0+70 [skip ci]
 
 ### 💼 Other
 
