@@ -40,6 +40,11 @@ class SongPage extends StatefulWidget {
 }
 
 class _SongPageState extends State<SongPage> {
+  /// Counts the song pages opened, so that a page can tell whether a newer one
+  /// has taken over playback since it gave up on its load.
+  static int _openedPages = 0;
+  final int _page = ++_openedPages;
+
   late final Future<Result<void>> _loading;
 
   @override
@@ -70,7 +75,7 @@ class _SongPageState extends State<SongPage> {
     PlaybackRepository playback,
     UnloadSong unloadSong,
   ) async {
-    if (playback.song != widget.song) return;
+    if (playback.song != widget.song || _page != _openedPages) return;
 
     if (await unloadSong.call() case Failure(:final error)) {
       debugPrint(
