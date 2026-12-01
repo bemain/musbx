@@ -30,7 +30,7 @@ class TunerGauge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return (reading == null)
+    return (reading?.pitch == null)
         ? buildListeningGauge(context)
         : buildGaugeAndText(context);
   }
@@ -56,8 +56,6 @@ class TunerGauge extends StatelessWidget {
   /// Build gage showing [reading]'s name and tuning.
   Widget buildGaugeAndText(BuildContext context) {
     ColorScheme scheme = Theme.of(context).colorScheme;
-
-    if (reading?.pitch == null) return SizedBox();
 
     // If note is in tune, make needle green
     List<Color> needleColors =
