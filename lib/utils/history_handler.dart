@@ -98,7 +98,8 @@ class HistoryHandler<T> extends ChangeNotifier {
   }
 
   Future<void> _backUpUnreadableFile() async {
-    final backup = "${file.path}.unreadable-${DateTime.now().toIso8601String()}";
+    final backup =
+        "${file.path}.unreadable-${DateTime.now().toIso8601String()}";
     try {
       await File(file.path).copy(backup);
       debugPrint("[HISTORY] Copied unreadable history file to $backup");
