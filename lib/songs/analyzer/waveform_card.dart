@@ -10,7 +10,7 @@ import 'package:provider/provider.dart';
 ///
 /// Dragging horizontally scrubs through the song; pinching zooms between
 /// [minDurationShown] and [maxDurationShown].
-class WaveformCard extends StatelessWidget {
+class WaveformCard extends StatefulWidget {
   /// The closest the user can zoom in.
   static const Duration minDurationShown = Duration(seconds: 7);
 
@@ -20,7 +20,7 @@ class WaveformCard extends StatelessWidget {
   /// How much of the song is shown before the user zooms.
   static const Duration defaultDurationShown = Duration(seconds: 8);
 
-  WaveformCard({
+  const WaveformCard({
     super.key,
     this.scaleSpeed = 1 / 256,
     this.radius = const BorderRadius.all(Radius.circular(32)),
@@ -38,14 +38,27 @@ class WaveformCard extends StatelessWidget {
   /// The rounding of the card.
   final BorderRadiusGeometry radius;
 
+  @override
+  State<WaveformCard> createState() => _WaveformCardState();
+}
+
+/// Holds the zoom, so that it survives the card being rebuilt each time
+/// playback changes.
+class _WaveformCardState extends State<WaveformCard> {
   /// How much of the song is visible at once, clamped between
-  /// [minDurationShown] and [maxDurationShown].
+  /// [WaveformCard.minDurationShown] and [WaveformCard.maxDurationShown].
   Duration get durationShown => durationShownNotifier.value;
   set durationShown(Duration value) => durationShownNotifier.value = value
-      .clamp(minDurationShown, maxDurationShown);
+      .clamp(WaveformCard.minDurationShown, WaveformCard.maxDurationShown);
   late final ValueNotifier<Duration> durationShownNotifier = ValueNotifier(
-    defaultDurationShown,
+    WaveformCard.defaultDurationShown,
   );
+
+  @override
+  void dispose() {
+    durationShownNotifier.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -54,25 +67,26 @@ class WaveformCard extends StatelessWidget {
     return GestureDetector(
       onScaleStart: (_) {
         if (playback.song != null) {
-          durationShownBeforeChange = durationShown;
-          wasPlayingBeforeChange = playback.isPlaying;
+          WaveformCard.durationShownBeforeChange = durationShown;
+          WaveformCard.wasPlayingBeforeChange = playback.isPlaying;
         }
         playback.pause();
       },
       onScaleUpdate: (details) {
         // Seek
         final double dx = details.focalPointDelta.dx;
-        playback.position -= durationShown * dx * scaleSpeed;
+        playback.position -= durationShown * dx * widget.scaleSpeed;
 
         // Zoom
-        durationShown = durationShownBeforeChange * (1 / details.scale);
+        durationShown =
+            WaveformCard.durationShownBeforeChange * (1 / details.scale);
       },
       onScaleEnd: (_) {
         playback.seek(playback.position);
-        if (wasPlayingBeforeChange) playback.resume();
+        if (WaveformCard.wasPlayingBeforeChange) playback.resume();
       },
       child: FlatCard(
-        radius: radius,
+        radius: widget.radius,
         margin: EdgeInsets.symmetric(horizontal: 4),
         child: ValueListenableBuilder(
           valueListenable: durationShownNotifier,
