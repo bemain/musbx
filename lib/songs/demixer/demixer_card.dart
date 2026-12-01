@@ -390,7 +390,8 @@ class DemixerCard extends StatelessWidget {
     return ListenableBuilder(
       listenable: playback,
       builder: (context, child) {
-        return Column(
+        return ListView(
+          padding: EdgeInsets.zero,
           children: [
             for (Part part in playback.parts ?? []) PartControls(part: part),
           ],
