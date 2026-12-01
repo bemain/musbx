@@ -30,12 +30,12 @@ class MetronomePage extends StatelessWidget {
       right: 8,
     );
 
-    return ListenableBuilder(
-      listenable: context.read<MetronomeRepository>(),
-      builder: (context, child) => Scaffold(
-        resizeToAvoidBottomInset: true,
-        appBar: DefaultAppBar(),
-        body: Padding(
+    return Scaffold(
+      resizeToAvoidBottomInset: true,
+      appBar: const DefaultAppBar(),
+      body: ListenableBuilder(
+        listenable: context.read<MetronomeRepository>(),
+        builder: (context, child) => Padding(
           padding: EdgeInsets.only(left: 8, right: 8, bottom: 8),
           child: Column(
             children: [

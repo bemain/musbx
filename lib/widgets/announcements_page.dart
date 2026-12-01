@@ -237,75 +237,95 @@ Do not send any personal details here. Remember that we cannot respond to your f
 
 /// A simple icon button that opens the "Announcements"-page when pressed
 /// and displays the number of unread announcements.
-class AnnouncementsButton extends StatelessWidget {
-  AnnouncementsButton({super.key});
+class AnnouncementsButton extends StatefulWidget {
+  const AnnouncementsButton({super.key});
 
   /// Whether the tooltip with the title of the latest announcement has been shown.
   static bool hasShownTooltip = false;
 
+  @override
+  State<AnnouncementsButton> createState() => _AnnouncementsButtonState();
+}
+
+class _AnnouncementsButtonState extends State<AnnouncementsButton> {
   final GlobalKey<TooltipState> _tooltipKey = GlobalKey<TooltipState>();
+
+  late final AnnouncementRepository announcements = context.read();
+
+  /// Fetched once and again only when [announcements] changes, so rebuilds of
+  /// the surrounding page don't each query the server.
+  late Future<Result<List<Announcement>>> _unread = announcements.getUnread();
+
+  @override
+  void initState() {
+    super.initState();
+    announcements.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    announcements.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    setState(() => _unread = announcements.getUnread());
+  }
 
   @override
   Widget build(BuildContext context) {
-    AnnouncementRepository announcements = context.read();
+    return ResultBuilder(
+      future: _unread,
+      loading: (context) {
+        return _buildButton(context, []);
+      },
+      failure: (context, error) {
+        debugPrint(
+          "[Announcements] Failed to get unread announcements: $error",
+        );
+        return _buildButton(context, []);
+      },
+      ok: (context, unread) {
+        if (unread.isNotEmpty && !AnnouncementsButton.hasShownTooltip) {
+          AnnouncementsButton.hasShownTooltip = true;
 
-    return ListenableBuilder(
-      listenable: announcements,
-      builder: (context, child) => ResultBuilder(
-        future: announcements.getUnread(),
-        loading: (context) {
-          return _buildButton(context, []);
-        },
-        failure: (context, error) {
-          debugPrint(
-            "[Announcements] Failed to get unread announcements: $error",
-          );
-          return _buildButton(context, []);
-        },
-        ok: (context, unread) {
-          if (unread.isNotEmpty && !hasShownTooltip) {
-            hasShownTooltip = true;
+          // TODO: Maybe show all unread popups, with a button to cycle them
+          final Announcement? popup = unread.where((a) => a.popup).firstOrNull;
 
-            // TODO: Maybe show all unread popups, with a button to cycle them
-            final Announcement? popup = unread
-                .where((a) => a.popup)
-                .firstOrNull;
-
-            if (popup != null) {
-              // Show polls as popups to get more attention
-              SchedulerBinding.instance.addPostFrameCallback((_) {
-                showDialog<void>(
-                  context: context,
-                  builder: (context) {
-                    return Center(
-                      child: FractionallySizedBox(
-                        widthFactor: 0.7,
-                        child: SingleChildScrollView(
-                          child: AnnouncementTile(
-                            announcement: popup,
-                            isUnread: true,
-                            onResponseSent: (response) {
-                              Navigator.of(context).pop();
-                            },
-                          ),
+          if (popup != null) {
+            // Show polls as popups to get more attention
+            SchedulerBinding.instance.addPostFrameCallback((_) {
+              showDialog<void>(
+                context: context,
+                builder: (context) {
+                  return Center(
+                    child: FractionallySizedBox(
+                      widthFactor: 0.7,
+                      child: SingleChildScrollView(
+                        child: AnnouncementTile(
+                          announcement: popup,
+                          isUnread: true,
+                          onResponseSent: (response) {
+                            Navigator.of(context).pop();
+                          },
                         ),
                       ),
-                    );
-                  },
-                );
+                    ),
+                  );
+                },
+              );
 
-                announcements.markRead(popup.createdAt);
-              });
-            } else {
-              SchedulerBinding.instance.addPostFrameCallback((_) {
-                _tooltipKey.currentState?.ensureTooltipVisible();
-              });
-            }
+              announcements.markRead(popup.createdAt);
+            });
+          } else {
+            SchedulerBinding.instance.addPostFrameCallback((_) {
+              _tooltipKey.currentState?.ensureTooltipVisible();
+            });
           }
+        }
 
-          return _buildButton(context, unread);
-        },
-      ),
+        return _buildButton(context, unread);
+      },
     );
   }
 

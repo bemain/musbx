@@ -11,7 +11,7 @@ import 'package:volume_controller/volume_controller.dart';
 /// Button that sets [Metronome.bpm] based on you tapping.
 /// Measures the interval between each tap and averages your taps to estimate
 /// a bpm.
-class BpmTapper extends StatelessWidget {
+class BpmTapper extends StatefulWidget {
   const BpmTapper({
     super.key,
     this.resetDuration = const Duration(
@@ -33,56 +33,67 @@ class BpmTapper extends StatelessWidget {
   final int tapsRemembered;
 
   @override
-  Widget build(BuildContext context) {
-    final MetronomeRepository metronome = context.read();
+  State<BpmTapper> createState() => _BpmTapperState();
+}
 
-    final Stopwatch stopwatch = Stopwatch();
-    List<int> tapBpms = [];
+class _BpmTapperState extends State<BpmTapper> {
+  final Stopwatch stopwatch = Stopwatch();
+  final List<int> tapBpms = [];
 
-    // Make sure sound has been loaded.
-    if (sound == null) {
+  @override
+  void initState() {
+    super.initState();
+    if (BpmTapper.sound == null) {
       () async {
-        sound = await SoLoud.instance.loadAsset(
+        BpmTapper.sound = await SoLoud.instance.loadAsset(
           "assets/sounds/metronome/bpm_tapper.mp3",
         );
       }();
     }
+  }
 
+  void _onTap() {
+    final MetronomeRepository metronome = context.read();
+    final int elapsedMilliseconds = stopwatch.elapsedMilliseconds;
+
+    if (!stopwatch.isRunning ||
+        stopwatch.elapsed > widget.resetDuration ||
+        elapsedMilliseconds == 0) {
+      stopwatch
+        ..reset()
+        ..start();
+      tapBpms.clear();
+      return;
+    }
+    stopwatch
+      ..reset()
+      ..start();
+
+    // Stop metronome so it doesn't play sound while user is tapping
+    metronome.pause();
+
+    tapBpms.add(60000 ~/ elapsedMilliseconds);
+    tapBpms.removeRange(0, max(tapBpms.length - widget.tapsRemembered, 0));
+
+    metronome.bpm = tapBpms.reduce((a, b) => a + b) ~/ tapBpms.length;
+  }
+
+  Future<void> _giveFeedback() async {
+    final MetronomeRepository metronome = context.read();
+    if (BpmTapper.sound != null) SoLoud.instance.play(BpmTapper.sound!);
+
+    if (await VolumeController.instance.isMuted() || metronome.volume == 0.0) {
+      await HapticFeedback.vibrate();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Listener(
-      onPointerDown: (_) async {
-        // Play sound
-        if (sound != null) SoLoud.instance.play(sound!);
-
-        if (await VolumeController.instance.isMuted() ||
-            metronome.volume == 0.0) {
-          // Vibrate
-          await HapticFeedback.vibrate();
-        }
-
-        if (!stopwatch.isRunning || stopwatch.elapsed > resetDuration) {
-          // Complete reset
-          stopwatch.stop();
-          stopwatch.reset();
-          tapBpms = [];
-          stopwatch.start();
-          return;
-        }
-
-        // Stop metronome so it doesn't play sound while user is tapping
-        metronome.pause();
-
-        // Add bpm
-        if (stopwatch.elapsed > Duration.zero) {
-          tapBpms.add(60000 ~/ stopwatch.elapsedMilliseconds);
-        }
-        // Only keep the last [tapsRemembered] taps
-        tapBpms.removeRange(0, max(tapBpms.length - tapsRemembered, 0));
-
-        // Update bpm
-        metronome.bpm = tapBpms.reduce((a, b) => a + b) ~/ tapBpms.length;
-
-        // Reset stopwatch
-        stopwatch.reset();
+      onPointerDown: (_) {
+        // Measured before any await, so platform calls don't skew the interval
+        _onTap();
+        _giveFeedback();
       },
       child: IconButton.outlined(
         onPressed: () {},
