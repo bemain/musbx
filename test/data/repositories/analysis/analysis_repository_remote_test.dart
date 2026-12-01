@@ -78,7 +78,7 @@ void main() {
       verifyZeroInteractions(client);
     });
 
-    test("of a file song upload the cached audio", () async {
+    test("of a file song upload the file itself", () async {
       final song = Song(id: "f", title: "F", audio: FileAudio(File("x.mp3")));
 
       await analysis.chords(song).then((r) => r.asOk);
@@ -86,7 +86,7 @@ void main() {
       final uploaded =
           verify(() => client.uploadFile(captureAny())).captured.single
               as File;
-      expect(uploaded.path, cache.audio(song).path);
+      expect(uploaded.path, "x.mp3");
     });
 
     test("fail when no server can be reached", () async {

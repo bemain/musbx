@@ -1,10 +1,12 @@
+import 'dart:io';
+
 import 'package:musbx/data/services/file_cache_service.dart';
 import 'package:musbx/domain/models/part.dart';
 import 'package:musbx/domain/models/song.dart';
 
 /// Where each song's files live on disk.
 ///
-/// Split by durability: preferences are persistent, while everything that can be
+/// Split by durability: preferences and imported audio are persistent, while everything that can be
 /// fetched or computed again — the audio, its parts, the chords and the waveform
 /// — is scratch, and may be purged by the operating system or by the user
 /// clearing the cache.
@@ -24,11 +26,23 @@ class SongCache {
   CacheFile preferences(Song song) =>
       _persistent(song).file("preferences.json");
 
+  /// Audio the user supplied from their own device. There is nowhere to fetch
+  /// it from again, so it survives [clear].
+  CacheFile importedAudio(Song song, {String extension = "mp3"}) =>
+      _persistent(song).file("audio.$extension");
+
   /// The chords identified in this song.
   CacheFile chords(Song song) => _scratch(song).file("chords.json");
 
   /// The extracted waveform of this song.
   CacheFile waveform(Song song) => _scratch(song).file("waveform.wave");
+
+  /// The file holding this song's audio: the user's own file for a
+  /// [FileAudio] song, otherwise [audio]. Need not exist yet.
+  File audioFile(Song song) => switch (song.audio) {
+    FileAudio(:final file) => file,
+    UrlAudio() || BytesAudio() => File(audio(song).path),
+  };
 
   /// The downloaded audio of this song.
   CacheFile audio(Song song, {String extension = "mp3"}) =>

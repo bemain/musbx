@@ -1,8 +1,10 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:musbx/data/repositories/song/song_repository.dart';
 import 'package:musbx/data/services/file_cache_service.dart';
+import 'package:musbx/data/services/song_cache.dart';
 import 'package:musbx/domain/models/online_track.dart';
 import 'package:musbx/domain/models/song.dart';
 import 'package:musbx/utils/result.dart';
@@ -63,13 +65,87 @@ void main() {
     expect(songs.getById("a"), isNull);
   });
 
-  test("addFile titles the song after the file", () async {
-    final song = (await songs.addFile(File("/music/My Song.mp3"))).asOk;
-    expect(song.title, "My Song");
-    expect((song.audio as FileAudio).file.path, "/music/My Song.mp3");
+  Future<File> pickedFile(String name, List<int> bytes) async {
+    final dir = await Directory.systemTemp.createTemp("musbx_picked_");
+    addTearDown(() => dir.delete(recursive: true));
+    return File("${dir.path}/$name").writeAsBytes(bytes);
+  }
 
-    final again = (await songs.addFile(File("/music/My Song.mp3"))).asOk;
+  test("addFile titles the song after the file", () async {
+    final file = await pickedFile("My Song.mp3", [1, 2, 3]);
+    final song = (await songs.addFile(file)).asOk;
+    expect(song.title, "My Song");
+
+    final again = (await songs.addFile(file)).asOk;
     expect(again.id, song.id);
+  });
+
+  test(
+    "a file song keeps its audio after the picked file is purged",
+    () async {
+      final file = await pickedFile("Purged.wav", [1, 2, 3]);
+      final song = (await songs.addFile(file)).asOk;
+      await file.delete();
+
+      final kept = (songs.getById(song.id)!.audio as FileAudio).file;
+      expect(
+        kept.path,
+        SongCache(
+          fileCache: fileCache,
+        ).importedAudio(song, extension: "wav").path,
+      );
+      expect(await kept.readAsBytes(), [1, 2, 3]);
+    },
+  );
+
+  test(
+    "a file song whose original is gone is rescued from the cache",
+    () async {
+      final song = Song(
+        id: "gone",
+        title: "Gone",
+        audio: FileAudio(File("/does/not/exist.mp3")),
+      );
+      await SongCache(fileCache: fileCache).audio(song).writeBytes([4, 5]);
+
+      final kept = (await songs.add(song)).asOk;
+      expect(await (kept.audio as FileAudio).file.readAsBytes(), [4, 5]);
+    },
+  );
+
+  test("adding a file song that is gone everywhere fails", () async {
+    final song = Song(
+      id: "lost",
+      title: "Lost",
+      audio: FileAudio(File("/does/not/exist.mp3")),
+    );
+    expect(await songs.add(song), isA<Failure<Song>>());
+  });
+
+  test("shared bytes are kept as a file", () async {
+    final song = Song(
+      id: "shared",
+      title: "Shared",
+      audio: BytesAudio(Uint8List.fromList([7, 8])),
+    );
+
+    final kept = (await songs.add(song)).asOk;
+    expect(await (kept.audio as FileAudio).file.readAsBytes(), [7, 8]);
+    expect(songs.getById("shared")!.audio, isA<FileAudio>());
+  });
+
+  test("songs from older versions are kept on startup", () async {
+    final file = await pickedFile("Old.mp3", [9]);
+    final old = Song(id: "old", title: "Old", audio: FileAudio(file));
+    final playedAt = DateTime(2026);
+    await seedLibrary(fileCache, {old: playedAt});
+
+    songs = await SongRepository.create(fileCache: fileCache);
+    await file.delete();
+
+    final kept = (songs.getById("old")!.audio as FileAudio).file;
+    expect(await kept.readAsBytes(), [9]);
+    expect(songs.getWhere((_, at) => at == playedAt), [old]);
   });
 
   test("addTrack keeps the track's id and metadata", () async {

@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -89,7 +88,7 @@ class DemixingProcess extends Process<Map<Part, CacheFile>> {
     switch (song.audio) {
       case FileAudio() || BytesAudio():
         file = await client.uploadFile(
-          File(_cache.audio(song).path),
+          _cache.audioFile(song),
           onSendProgress: (count, total) {
             stepProgressNotifier.value = count / total;
           },

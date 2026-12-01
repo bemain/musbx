@@ -22,18 +22,17 @@ void main() {
     );
   });
 
-  test("copies a local file into the cache", () async {
+  test("plays a local file where it is", () async {
     final source = File(fileCache.persistent.file("in.mp3").path);
     await source.create(recursive: true);
     await source.writeAsBytes([1, 2, 3]);
     final song = Song(id: "f", title: "F", audio: FileAudio(source));
 
-    final resolved = (await audio.resolve(song)).asOk;
-    expect(resolved.path, isNot(source.path));
-    expect(await resolved.readAsBytes(), [1, 2, 3]);
-
-    await source.delete();
-    expect(await (await audio.resolve(song)).asOk.readAsBytes(), [1, 2, 3]);
+    expect((await audio.resolve(song)).asOk.path, source.path);
+    expect(
+      await SongCache(fileCache: fileCache).audio(song).exists(),
+      isFalse,
+    );
   });
 
   test("fails for a local file that does not exist", () async {

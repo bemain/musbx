@@ -50,9 +50,7 @@ class AnalysisRepositoryRemote extends AnalysisRepository {
         final FileHandle file;
         switch (song.audio) {
           case FileAudio() || BytesAudio():
-            file = await client.uploadFile(
-              File(_cache.audio(song).path),
-            );
+            file = await client.uploadFile(_cache.audioFile(song));
           case UrlAudio(:final url):
             file = await client.uploadYtdlp(url);
         }
@@ -95,14 +93,14 @@ class AnalysisRepositoryRemote extends AnalysisRepository {
         return Result.ok(await JustWaveform.parse(File(outFile.path)));
       }
 
-      final CacheFile inFile = _cache.audio(song);
+      final File inFile = _cache.audioFile(song);
       if (!await inFile.exists()) {
         throw FileSystemException("File doesn't exist", inFile.path);
       }
 
       // Perform extraction
       final progressStream = JustWaveform.extract(
-        audioInFile: File(inFile.path),
+        audioInFile: inFile,
         waveOutFile: File(outFile.path),
         zoom: const WaveformZoom.pixelsPerSecond(100),
       );

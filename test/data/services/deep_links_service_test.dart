@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
+import 'dart:io';
 
 import 'package:app_links/app_links.dart';
 import 'package:crypto/crypto.dart';
@@ -25,39 +25,53 @@ void main() {
       addTearDown(deepLinks.dispose);
     });
 
-    test("a file becomes a song identified by its path", () async {
-      links.add(Uri.file("/music/Bach - Prelude.mp3"));
+    Future<File> audioFile(String name, List<int> bytes) async {
+      final dir = await Directory.systemTemp.createTemp("musbx_link_");
+      addTearDown(() => dir.delete(recursive: true));
+      return File("${dir.path}/$name").writeAsBytes(bytes);
+    }
+
+    test("a file becomes a song identified by its content", () async {
+      final file = await audioFile("Bach - Prelude.mp3", [1, 2, 3]);
+      links.add(Uri.file(file.path));
 
       final song = await deepLinks.songStream.first;
 
-      expect(
-        song.id,
-        sha1.convert(utf8.encode("/music/Bach - Prelude.mp3")).toString(),
-      );
+      expect(song.id, sha1.convert([1, 2, 3]).toString());
       expect(song.title, "Bach - Prelude");
-      expect((song.audio as FileAudio).file.path, "/music/Bach - Prelude.mp3");
+      expect((song.audio as FileAudio).file.path, file.path);
     });
 
-    test("shared bytes are read immediately into a new song", () async {
-      links.add(Uri.dataFromBytes([1, 2, 3]));
+    test("the same audio is the same song however it arrives", () async {
+      final file = await audioFile("a.mp3", [1, 2, 3]);
+      links.add(Uri.file(file.path));
       links.add(Uri.dataFromBytes([1, 2, 3]));
 
       final songs = await deepLinks.songStream.take(2).toList();
 
-      expect((songs.first.audio as BytesAudio).bytes, [1, 2, 3]);
-      expect(songs.first.title, songs.first.id);
-      expect(songs.first.id, isNot(songs.last.id));
+      expect(songs.first.id, songs.last.id);
+    });
+
+    test("shared bytes are read immediately into a song", () async {
+      links.add(Uri.dataFromBytes([1, 2, 3]));
+
+      final song = await deepLinks.songStream.first;
+
+      expect((song.audio as BytesAudio).bytes, [1, 2, 3]);
+      expect(song.title, song.id);
     });
 
     test("links that name no song are ignored", () async {
+      final file = await audioFile("a.mp3", [1]);
       links.add(Uri.parse("https://musbx.app/tools"));
-      links.add(Uri.file("/music/a.mp3"));
+      links.add(Uri.file(file.path));
 
       expect((await deepLinks.songStream.first).title, "a");
     });
 
     test("a song that arrives before anyone listens is kept", () async {
-      links.add(Uri.file("/music/a.mp3"));
+      final file = await audioFile("a.mp3", [1]);
+      links.add(Uri.file(file.path));
       await pumpEventQueue();
 
       expect((await deepLinks.songStream.first).title, "a");

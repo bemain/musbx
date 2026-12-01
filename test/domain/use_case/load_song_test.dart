@@ -29,7 +29,7 @@ void main() {
     expect(await h.loadSong(song), isA<Ok<void>>());
     expect(h.playback.song, song);
     expect(h.playback.speed, 0.75);
-    expect(await h.cache.audio(song).exists(), isTrue);
+    expect(await h.cache.audio(song).exists(), isFalse);
   });
 
   test("saves the previous song's preferences before replacing it", () async {

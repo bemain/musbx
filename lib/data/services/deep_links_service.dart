@@ -1,14 +1,12 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:app_links/app_links.dart';
-import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:musbx/data/services/service.dart';
 import 'package:musbx/domain/models/song.dart';
+import 'package:musbx/utils/content_hash.dart';
 import 'package:uri_content/uri_content.dart';
-import 'package:uuid/uuid.dart';
 
 /// Turns the files the operating system hands the app into songs.
 ///
@@ -76,14 +74,13 @@ class DeepLinksService extends OptionalService {
 
   /// Resolve one URI into a song, if it names something the app can play.
   ///
-  /// A `file:` URI points at something that stays where it is, so its id is
-  /// derived from the path: opening the same file twice produces the same song,
-  /// and the library recognizes it as one it already has.
+  /// Every song's id is a hash of its audio, so opening the same audio twice
+  /// produces the same song, and the library recognizes it as one it already
+  /// has — however it arrived.
   ///
   /// A `content:` or `data:` URI is a handle to bytes the sender may revoke at
-  /// any moment, so they are read immediately and carried in memory. There is
-  /// nothing stable to identify them by, which is why each one becomes a new
-  /// song named after a fresh id — the same file shared twice arrives as two.
+  /// any moment, so they are read immediately and carried in memory. Having no
+  /// name to go by, such a song is titled after its id.
   ///
   /// Anything else is ignored rather than treated as an error; the app is
   /// registered for links it does not open a song for.
@@ -91,18 +88,18 @@ class DeepLinksService extends OptionalService {
     try {
       switch (uri.scheme) {
         case "file":
-          String path = uri.toFilePath();
+          final File file = File(uri.toFilePath());
           _songController.add(
             Song(
-              id: sha1.convert(utf8.encode(path)).toString(),
-              title: path.split("/").last.split(".").first,
-              audio: FileAudio(File(path)),
+              id: await fileContentHash(file),
+              title: file.path.split("/").last.split(".").first,
+              audio: FileAudio(file),
             ),
           );
 
         case "content" || "data":
           final Uint8List content = await uri.getContent();
-          final String id = Uuid().v4();
+          final String id = contentHash(content);
           _songController.add(
             Song(
               id: id,
