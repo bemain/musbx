@@ -9,6 +9,7 @@ import 'package:musbx/data/repositories/song/song_repository.dart';
 import 'package:musbx/data/services/song_cache.dart';
 import 'package:musbx/domain/models/song.dart';
 import 'package:musbx/domain/use_case/clear_song_cache.dart';
+import 'package:musbx/domain/use_case/delete_song.dart';
 import 'package:musbx/songs/library_page/song_tile.dart';
 import 'package:musbx/utils/result.dart';
 import 'package:provider/provider.dart';
@@ -129,9 +130,10 @@ class SongOptionsSheet extends StatefulWidget {
 class _SongOptionsSheetState extends State<SongOptionsSheet> {
   late Future<int> _cacheSize = _measureCache();
   Future<int> _measureCache() => context.read<SongCache>().size(widget.song);
-  void _refresh() => setState(() {
-    _cacheSize = _measureCache();
-  });
+  void _refresh() {
+    if (!mounted) return;
+    setState(() => _cacheSize = _measureCache());
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -315,9 +317,9 @@ class _SongOptionsSheetState extends State<SongOptionsSheet> {
                           ),
                           FilledButton(
                             onPressed: () async {
-                              final removal = context
-                                  .read<SongRepository>()
-                                  .remove(song);
+                              final removal = context.read<DeleteSong>().call(
+                                song,
+                              );
                               Navigator.of(context).pop();
                               Navigator.of(context).pop();
                               if (await removal case Failure(:final error)) {
