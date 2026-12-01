@@ -428,13 +428,6 @@ class PartControlsState extends State<PartControls> {
         playback.song?.id == demoSong.id ||
         PlaybackRepository.freeParts.contains(part);
 
-    /// Whether all other parts are disabled
-    final bool allOtherPartsDisabled =
-        playback.parts
-            ?.where((part) => part != this.part)
-            .every((part) => playback.getPartEnabled(part) ?? false) ??
-        false;
-
     return ListenableBuilder(
       listenable: playback,
       builder: (context, child) {
@@ -452,10 +445,18 @@ class PartControlsState extends State<PartControls> {
                   return;
                 }
 
-                for (Part part in playback.parts ?? []) {
-                  playback.setPart(part, enabled: allOtherPartsDisabled);
+                // Solo this part, or bring every part back if it already is
+                final Iterable<Part> parts = playback.parts ?? [];
+                final bool isSoloed =
+                    enabled &&
+                    parts
+                        .where((other) => other != part)
+                        .every(
+                          (other) => playback.getPartEnabled(other) == false,
+                        );
+                for (Part other in parts) {
+                  playback.setPart(other, enabled: isSoloed || other == part);
                 }
-                playback.setPart(part, enabled: !allOtherPartsDisabled);
               },
               child: Stack(
                 alignment: Alignment.bottomRight,
