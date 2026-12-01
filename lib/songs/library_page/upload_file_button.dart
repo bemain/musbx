@@ -12,6 +12,7 @@ import 'package:musbx/routing/routes.dart';
 import 'package:musbx/utils/result.dart';
 import 'package:musbx/widgets/exception_dialogs.dart';
 import 'package:musbx/widgets/permission_builder.dart';
+import 'package:path/path.dart' as path;
 import 'package:provider/provider.dart';
 
 /// The audio file formats a song can be uploaded from.
@@ -62,7 +63,10 @@ class UploadSongButton extends SpeedDialChild {
 
     if (file?.path == null) return;
 
-    final String extension = file!.path!.split(".").last;
+    final String extension = path
+        .extension(file!.path!)
+        .replaceFirst(".", "")
+        .toLowerCase();
     if (!allowedExtensions.contains(extension)) {
       await showExceptionDialog(
         UnsupportedFileExtensionDialog(extension: extension),
