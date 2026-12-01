@@ -28,12 +28,15 @@ class DemixRepository extends ChangeNotifier {
 
   /// Start demixing [song], or return the process already doing so.
   ///
-  /// A cancelled process is replaced rather than resumed.
+  /// A finished process is replaced rather than returned, since a process runs
+  /// only once: a cancelled or failed one is retried, and a completed one is
+  /// checked again, as its parts may since have been removed from the cache.
+  /// The new process returns the cached parts straight away when they exist.
   @useResult
   Result<DemixingProcess> start(Song song) {
     try {
       DemixingProcess? process = get(song);
-      if (process?.isCancelled == true) process = null;
+      if (process?.isRunning == false) process = null;
 
       process ??= DemixingProcess(song, cache: _cache, musbxApi: _musbxApi);
 
