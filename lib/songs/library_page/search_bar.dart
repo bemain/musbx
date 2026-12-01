@@ -6,6 +6,7 @@ import 'package:musbx/data/repositories/song/song_repository.dart';
 import 'package:musbx/data/repositories/song/track_search_repository.dart';
 import 'package:musbx/domain/models/online_track.dart';
 import 'package:musbx/domain/models/song.dart';
+import 'package:musbx/routing/router.dart';
 import 'package:musbx/routing/routes.dart';
 import 'package:musbx/songs/library_page/online_track_search.dart';
 import 'package:musbx/songs/library_page/song_tile.dart';
@@ -141,9 +142,11 @@ class _LibrarySearchBarState extends State<LibrarySearchBar> {
                               );
                           switch (result) {
                             case Ok(value: final song):
-                              if (context.mounted) {
-                                context.go(Routes.song(song.id));
-                              }
+                              // The search view is closed by now, so its
+                              // context can no longer navigate.
+                              navigatorKey.currentContext?.go(
+                                Routes.song(song.id),
+                              );
                             case Failure(:final error):
                               debugPrint(
                                 "[Library] Failed to add online track; $error",
