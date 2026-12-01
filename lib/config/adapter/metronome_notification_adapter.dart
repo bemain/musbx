@@ -56,15 +56,25 @@ class MetronomeNotificationAdapter {
 
   Timer? _postTimer;
 
-  /// Post play and pause right away, and everything else once it settles.
-  void _onMetronomeChanged() {
-    _postTimer?.cancel();
-    if (_currentState == _postedState) return;
+  /// The state [_postTimer] will post.
+  ({bool isPlaying, int bpm, int higher})? _scheduledState;
 
-    if (_currentState.isPlaying != _postedState?.isPlaying) {
+  /// Post play and pause right away, and everything else once it settles.
+  ///
+  /// The metronome also notifies on every beat, which leaves the state alone;
+  /// those must not restart the timer, or at a fast tempo it never fires.
+  void _onMetronomeChanged() {
+    final state = _currentState;
+    if (state == _scheduledState && (_postTimer?.isActive ?? false)) return;
+
+    _postTimer?.cancel();
+    if (state == _postedState) return;
+
+    if (state.isPlaying != _postedState?.isPlaying) {
       _updateNotification();
       return;
     }
+    _scheduledState = state;
     _postTimer = Timer(_postDelay, _updateNotification);
   }
 
