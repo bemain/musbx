@@ -124,6 +124,46 @@ abstract class Job<T> {
     }
   }
 
+  /// How long the server may stay unreachable while a job is followed before
+  /// [watch] gives up.
+  static const Duration maxUnreachable = Duration(seconds: 30);
+
+  /// How long a job may keep running before [watch] gives up on it.
+  static const Duration maxRunningTime = Duration(hours: 1);
+
+  /// Status reports for this job, every [checkStatusInterval] until it is no
+  /// longer running. The last report is the final one.
+  ///
+  /// A brief loss of connection is waited out, so that a long job is not
+  /// thrown away over a single dropped request.
+  Stream<JobReport<T>> watch({
+    Duration checkStatusInterval = const Duration(milliseconds: 500),
+  }) async* {
+    final Stopwatch running = Stopwatch()..start();
+    final Stopwatch unreachable = Stopwatch();
+    while (true) {
+      final JobReport<T> report;
+      try {
+        report = await get();
+      } on ConnectionFailed catch (_) {
+        if (unreachable.elapsed > maxUnreachable) rethrow;
+        unreachable.start();
+        await Future<void>.delayed(checkStatusInterval);
+        continue;
+      }
+      unreachable
+        ..stop()
+        ..reset();
+
+      yield report;
+      if (report.status != JobStatus.running) return;
+      if (running.elapsed > maxRunningTime) {
+        throw RequestFailed("Job $id did not finish within $maxRunningTime");
+      }
+      await Future<void>.delayed(checkStatusInterval);
+    }
+  }
+
   /// Check the status of this job periodically until it completes, and return
   /// its result.
   ///
@@ -131,11 +171,9 @@ abstract class Job<T> {
   Future<T> complete({
     Duration checkStatusInterval = const Duration(milliseconds: 500),
   }) async {
-    JobReport<T> report = await get();
-    while (report.status == JobStatus.running) {
-      await Future<void>.delayed(checkStatusInterval);
-      report = await get();
-    }
+    final JobReport<T> report = await watch(
+      checkStatusInterval: checkStatusInterval,
+    ).last;
 
     if (report.hasError) {
       return throw RequestFailed(report.error.toString());

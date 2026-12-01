@@ -69,6 +69,13 @@ class DemixJob extends Job<DemixJobResult> {
   DemixJob(super.dio, super.id);
 
   @override
+  Stream<DemixJobReport> watch({
+    Duration checkStatusInterval = const Duration(milliseconds: 500),
+  }) => super
+      .watch(checkStatusInterval: checkStatusInterval)
+      .cast<DemixJobReport>();
+
+  @override
   Future<DemixJobReport> get() async {
     try {
       final response = await dio.get<Json>("/job/$id");

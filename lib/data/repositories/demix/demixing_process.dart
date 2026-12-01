@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:musbx/data/services/file_cache_service.dart';
 import 'package:musbx/data/services/musbx_api/client.dart';
 import 'package:musbx/data/services/musbx_api/jobs/demix.dart';
-import 'package:musbx/data/services/musbx_api/jobs/job.dart';
 import 'package:musbx/data/services/musbx_api_service.dart';
 import 'package:musbx/data/services/song_cache.dart';
 import 'package:musbx/domain/models/part.dart';
@@ -104,8 +103,12 @@ class DemixingProcess extends Process<Map<Part, CacheFile>> {
 
     final DemixJob job = await client.demix(file);
 
-    DemixJobReport report = await job.get();
-    while (report.status == JobStatus.running) {
+    DemixJobReport? last;
+    await for (final report in job.watch(
+      checkStatusInterval: checkStatusInterval,
+    )) {
+      last = report;
+      breakIfCancelled();
       stepNotifier.value = switch (report.step) {
         DemixStep.idle ||
         DemixStep.loadingModel ||
@@ -113,12 +116,8 @@ class DemixingProcess extends Process<Map<Part, CacheFile>> {
         DemixStep.saving => DemixingStep.compressing,
       };
       stepProgressNotifier.value = report.progress;
-
-      await Future<void>.delayed(checkStatusInterval); // Short delay
-      breakIfCancelled();
-
-      report = await job.get();
     }
+    final DemixJobReport report = last ?? (throw MalformedResponse());
 
     if (report.hasError) throw Exception("Demixing failed: ${report.error!}");
     if (!report.hasResult) {
