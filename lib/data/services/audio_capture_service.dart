@@ -114,8 +114,11 @@ class AudioCaptureService extends OptionalService {
         onCancel: () async {
           _recorder.stopStreamingData();
           _recorder.stop();
-          await _subscription?.cancel();
+          // Cleared before awaiting, so a listener arriving meanwhile keeps
+          // the subscription it creates.
+          final cancelling = _subscription?.cancel();
           _subscription = null;
+          await cancelling;
         },
       );
 

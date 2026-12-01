@@ -52,20 +52,31 @@ class TunerRepository {
   late final StreamController<FrequencyDetection> _controller =
       StreamController<FrequencyDetection>.broadcast(
         onListen: () {
-          _subscription = _detect(_audioCapture.value).listen(
+          // Readings from an earlier visit would otherwise show until new
+          // frames arrive, and then scroll beside them.
+          dataBuffer.clear();
+          latestReading = null;
+          _subscription = _detect().listen(
             _controller.add,
             onError: _controller.addError,
           );
         },
         onCancel: () async {
-          await _subscription?.cancel();
+          // Cleared before awaiting, so a listener arriving meanwhile keeps
+          // the subscription it creates.
+          final cancelling = _subscription?.cancel();
           _subscription = null;
+          await cancelling;
         },
       );
 
   /// A generator so that [ServiceDisabled] reaches listeners as a stream error
   /// rather than escaping from [StreamController.onListen].
-  Stream<FrequencyDetection> _detect(AudioCaptureService audioCapture) async* {
+  ///
+  /// Waits for the service, which may still be being created right after
+  /// launch, or may be retried after an earlier failure.
+  Stream<FrequencyDetection> _detect() async* {
+    final AudioCaptureService audioCapture = await _audioCapture.ready;
     final pitchDetector = PitchDetector(sampleRate: audioCapture.sampleRate);
     await for (final frame in audioCapture.dataStream) {
       final reading = FrequencyDetection(
