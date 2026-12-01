@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A slider track that draws the section between [highlightStart] and
 /// [highlightEnd] in the usual track colours and the rest in

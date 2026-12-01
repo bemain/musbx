@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A [SliderTrackShape] that looks like the inactive part of [Slider]'s default track.
 /// A slider track drawn entirely in the inactive colour, so that the part below

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_plus/material_plus.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/data/repositories/song/playback_repository.dart';
 import 'package:musbx/domain/models/song.dart';
 import 'package:musbx/domain/use_case/play_song.dart';
@@ -12,7 +12,6 @@ import 'package:musbx/routing/routes.dart';
 import 'package:musbx/songs/analyzer/waveform_card.dart';
 import 'package:musbx/songs/demixer/demixer_card.dart';
 import 'package:musbx/songs/equalizer/equalizer_sheet.dart';
-
 import 'package:musbx/songs/slowdowner/slowdowner_sliders.dart';
 import 'package:musbx/songs/song_page/button_panel.dart';
 import 'package:musbx/songs/song_page/position_slider.dart';

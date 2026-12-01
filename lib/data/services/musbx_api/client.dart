@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/data/services/musbx_api/auth.dart';
 import 'package:musbx/data/services/musbx_api/jobs/analyze.dart';
 import 'package:musbx/data/services/musbx_api/jobs/demix.dart';

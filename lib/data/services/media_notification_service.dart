@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/data/models/media_command.dart';
 import 'package:musbx/data/models/media_notification_state.dart';
 import 'package:musbx/data/services/service.dart';

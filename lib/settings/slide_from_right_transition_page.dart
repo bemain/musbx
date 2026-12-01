@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A page with a slide-from-right transition.
 class SlideFromRightTransitionPage extends CustomTransitionPage<void> {

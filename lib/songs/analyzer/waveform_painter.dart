@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:just_waveform/just_waveform.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/songs/song_page/position_slider_style.dart';
 
 /// Paints the stretch of a waveform around [position], with a marker at the

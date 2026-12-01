@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/songs/song_page/position_slider_style.dart';
 
 /// The app's light and dark themes.

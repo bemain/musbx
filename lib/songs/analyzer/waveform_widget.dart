@@ -1,8 +1,8 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:just_waveform/just_waveform.dart';
 import 'package:material_plus/material_plus.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/data/repositories/analysis/analysis_repository.dart';
 import 'package:musbx/data/repositories/song/playback_repository.dart';
 import 'package:musbx/songs/analyzer/waveform_card.dart';

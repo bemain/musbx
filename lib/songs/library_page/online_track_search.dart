@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:material_plus/material_plus.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/data/repositories/song/track_search_repository.dart';
 import 'package:musbx/domain/models/online_track.dart';
 import 'package:musbx/songs/library_page/search_bar.dart';

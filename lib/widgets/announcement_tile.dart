@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:material_plus/material_plus.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/data/models/announcement/announcement.dart';
 import 'package:musbx/data/repositories/feedback/feedback_repository.dart';
 import 'package:musbx/utils/result.dart';
@@ -216,19 +216,38 @@ class _AnnouncementTileState extends State<AnnouncementTile> {
 
   Widget _markdownText(BuildContext context, String text) {
     final ThemeData theme = Theme.of(context);
-    final MarkdownStyleSheet styleSheet = MarkdownStyleSheet.fromTheme(theme)
-        .copyWith(
-          p: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-          blockquoteDecoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8),
-            color: theme.colorScheme.primary,
-          ),
-          blockquote: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onPrimary,
-          ),
-        );
+    final TextTheme textTheme = theme.textTheme;
+    final TextStyle? body = textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    // flutter_markdown_plus still reads its fallback styles from
+    // package:flutter/material.dart, whose Theme this app does not provide, so
+    // every style it renders is given explicitly from the material_ui theme.
+    // TODO: Use MarkdownStyleSheet.fromTheme once flutter_markdown_plus depends on material_ui.
+    final MarkdownStyleSheet styleSheet = MarkdownStyleSheet(
+      a: TextStyle(color: theme.colorScheme.primary),
+      p: body,
+      code: body?.copyWith(
+        fontFamily: 'monospace',
+        fontSize: (body.fontSize ?? 14) * 0.85,
+      ),
+      h1: textTheme.headlineSmall,
+      h2: textTheme.titleLarge,
+      h3: textTheme.titleMedium,
+      h4: textTheme.bodyLarge,
+      h5: textTheme.bodyLarge,
+      h6: textTheme.bodyLarge,
+      listBullet: body,
+      tableBody: body,
+      checkbox: body?.copyWith(color: theme.colorScheme.primary),
+      blockquoteDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        color: theme.colorScheme.primary,
+      ),
+      blockquote: textTheme.bodyMedium?.copyWith(
+        color: theme.colorScheme.onPrimary,
+      ),
+    );
     return MarkdownBody(
       data: text,
       softLineBreak: true,

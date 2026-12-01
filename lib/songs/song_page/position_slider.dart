@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/data/repositories/song/playback_repository.dart';
 import 'package:musbx/songs/loop/loop_slider.dart';
 import 'package:musbx/songs/song_page/highlighted_section_slider_track_shape.dart';

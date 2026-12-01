@@ -1,7 +1,7 @@
 import 'package:dynamic_color/dynamic_color.dart';
-import 'package:flutter/material.dart';
 import 'package:gauges/gauges.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/data/repositories/tuner/tuner_repository.dart';
 import 'package:musbx/tuner/tuner_reading.dart';
 

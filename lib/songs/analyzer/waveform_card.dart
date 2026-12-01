@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:material_plus/material_plus.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/data/repositories/song/playback_repository.dart';
 import 'package:musbx/songs/analyzer/chords_display.dart';
 import 'package:musbx/songs/analyzer/waveform_widget.dart';

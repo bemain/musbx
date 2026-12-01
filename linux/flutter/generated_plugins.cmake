@@ -3,8 +3,8 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  app_links_linux
   dynamic_color
-  gtk
   uri_content
   url_launcher_linux
   volume_controller

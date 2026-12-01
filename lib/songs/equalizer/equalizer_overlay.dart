@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/data/repositories/song/playback_repository.dart';
 
 /// Paints an overlay onto a set of sliders used to control the gain on

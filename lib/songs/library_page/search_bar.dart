@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/data/repositories/song/song_repository.dart';
 import 'package:musbx/data/repositories/song/track_search_repository.dart';
 import 'package:musbx/domain/models/online_track.dart';

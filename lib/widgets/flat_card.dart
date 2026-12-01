@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A card with no elevation and rounded corners.
 /// Creates a [FlatCard].

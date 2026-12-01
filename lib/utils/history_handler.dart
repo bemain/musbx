@@ -1,6 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:musbx/data/services/file_cache_service.dart';
 import 'package:musbx/utils/utils.dart';
 
@@ -37,6 +38,11 @@ class HistoryHandler<T> extends ChangeNotifier {
   /// The entries, against the time each was last added.
   final Map<DateTime, T> entries = {};
 
+  /// Entries on disk that [fromJson] could not parse, for example ones written
+  /// by a newer version of the app. Written back unchanged by [save] so they
+  /// are not lost.
+  final Map<String, dynamic> _unparsed = {};
+
   /// The entries, sorted by the time they were last added.
   List<T> sorted({bool ascending = false}) {
     List<T> sorted =
@@ -48,34 +54,57 @@ class HistoryHandler<T> extends ChangeNotifier {
 
   /// Fetch the history from disk.
   ///
+  /// A file that cannot be read is copied aside before anything is done with
+  /// it, since the next [save] overwrites it.
+  ///
   /// Notifies listeners when done.
   Future<void> fetch() async {
     final Json? json;
     try {
       json = await file.readJson();
-    } catch (e) {
+    } on Exception catch (e) {
       debugPrint(
         "[HISTORY] Unable to read history file ${file.path} as json: $e",
       );
+      await _backUpUnreadableFile();
+      return;
+    } on TypeError catch (e) {
+      debugPrint("[HISTORY] History file ${file.path} is not a json map: $e");
+      await _backUpUnreadableFile();
       return;
     }
 
     if (json == null) return;
 
     entries.clear();
+    _unparsed.clear();
 
     for (var entry in json.entries) {
       DateTime? date = DateTime.tryParse(entry.key);
       T? value;
       try {
         value = fromJson(entry.value);
-      } catch (e) {
+      } on Exception catch (e) {
         debugPrint("[HISTORY] Unable to parse history entry: $e");
       }
-      if (date != null && value != null) entries[date] = value;
+      if (date != null && value != null) {
+        entries[date] = value;
+      } else {
+        _unparsed[entry.key] = entry.value;
+      }
     }
 
     notifyListeners();
+  }
+
+  Future<void> _backUpUnreadableFile() async {
+    final backup = "${file.path}.unreadable-${DateTime.now().toIso8601String()}";
+    try {
+      await File(file.path).copy(backup);
+      debugPrint("[HISTORY] Copied unreadable history file to $backup");
+    } on FileSystemException catch (e) {
+      debugPrint("[HISTORY] Unable to back up history file: $e");
+    }
   }
 
   /// Add [newValue] to the history.
@@ -131,14 +160,15 @@ class HistoryHandler<T> extends ChangeNotifier {
 
   /// Save the current history entries to disk.
   Future<void> save() async {
-    await file.writeJson(
-      entries.map(
+    await file.writeJson({
+      ..._unparsed,
+      ...entries.map(
         (date, song) => MapEntry(
           date.toString(),
           toJson(song),
         ),
       ),
-    );
+    });
   }
 
   /// Remove all history entries.
