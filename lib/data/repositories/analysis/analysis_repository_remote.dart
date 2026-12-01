@@ -98,17 +98,27 @@ class AnalysisRepositoryRemote extends AnalysisRepository {
         throw FileSystemException("File doesn't exist", inFile.path);
       }
 
-      // Perform extraction
-      final progressStream = JustWaveform.extract(
-        audioInFile: inFile,
-        waveOutFile: File(outFile.path),
-        zoom: const WaveformZoom.pixelsPerSecond(100),
-      );
+      // Extracted into a scratch file, so a killed or concurrent extraction
+      // never leaves a partial file that would later count as cached.
+      Waveform? waveform;
+      await outFile.ensure((scratch) async {
+        final progressStream = JustWaveform.extract(
+          audioInFile: inFile,
+          waveOutFile: scratch,
+          zoom: const WaveformZoom.pixelsPerSecond(100),
+        );
+        await for (var event in progressStream) {
+          waveform = event.waveform;
+          if (waveform != null) break;
+        }
+        if (waveform == null) {
+          throw Exception("Waveform extraction never completed");
+        }
+      });
 
-      await for (var event in progressStream) {
-        if (event.waveform != null) return Result.ok(event.waveform!);
-      }
-      throw Exception("Waveform extraction never completed");
+      return Result.ok(
+        waveform ?? await JustWaveform.parse(File(outFile.path)),
+      );
     } catch (e, s) {
       return Result.failed(e, s);
     }
