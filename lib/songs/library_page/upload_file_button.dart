@@ -56,10 +56,10 @@ class UploadSongButton extends SpeedDialChild {
 
   Future<void> pickFile(SongRepository songs) async {
     // By some reason, setting type to FileType.audio causes the file picker to not show up on iOS.
-    final FilePickerResult? result = await FilePicker.platform.pickFiles(
+    final List<PlatformFile> result = await FilePicker.pickFiles(
       type: Platform.isIOS ? FileType.any : FileType.audio,
     );
-    final PlatformFile? file = result?.files.single;
+    final PlatformFile? file = result.singleOrNull;
 
     if (file?.path == null) return;
 

@@ -11,7 +11,7 @@ import audio_service
 import connectivity_plus
 import device_info_plus
 import dynamic_color
-import file_picker
+import file_picker_darwin
 import firebase_core
 import firebase_analytics
 import flutter_local_notifications
