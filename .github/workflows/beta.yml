@@ -142,6 +142,12 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      # Caches Gradle dependencies so builds don't get rate limited by Maven Central.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+
       - name: Install Ruby & Bundler
         uses: ruby/setup-ruby@v1
         with:
