@@ -269,7 +269,9 @@ class _AnnouncementsButtonState extends State<AnnouncementsButton> {
   }
 
   void _refresh() {
-    setState(() => _unread = announcements.getUnread());
+    setState(() {
+      _unread = announcements.getUnread();
+    });
   }
 
   @override
