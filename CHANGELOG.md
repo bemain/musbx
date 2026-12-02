@@ -1,3 +1,17 @@
+## [1.16.2] - 2026-12-02
+
+### 🐛 Bug Fixes
+
+- Allow non-final resource IDs so R8 resource shrinking works
+- Don't return a `Future` inside `setState`
+
+### ⚙️ Miscellaneous Tasks
+
+- Cache Gradle dependencies in the Android build
+
+### 💼 Other
+
+- Upgrade dependencies
 ## [1.16.1] - 2026-12-01
 
 ### 🐛 Bug Fixes
@@ -38,6 +52,7 @@
 
 - *(android)* Upgrade AGP to 9.5.1 and Gradle to 9.6.0
 - Update material_plus to its material_ui release
+- *(release)* V1.16.1+71 [skip ci]
 ## [1.16.0] - 2026-11-10
 
 ### 🚀 Features
