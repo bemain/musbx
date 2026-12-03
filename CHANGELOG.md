@@ -1,3 +1,8 @@
+## [1.16.3] - 2026-12-03
+
+### 🐛 Bug Fixes
+
+- Keep Room database constructors so release builds start
 ## [1.16.2] - 2026-12-02
 
 ### 🐛 Bug Fixes
@@ -8,6 +13,7 @@
 ### ⚙️ Miscellaneous Tasks
 
 - Cache Gradle dependencies in the Android build
+- *(release)* V1.16.2+72 [skip ci]
 
 ### 💼 Other
 
