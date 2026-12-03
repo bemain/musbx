@@ -12,11 +12,7 @@ class AnnouncementRepositoryRemote extends AnnouncementRepository {
     required SharedPreferencesService sharedPreferences,
     required ServiceLoader<SupabaseService> supabase,
   }) : _sharedPreferences = sharedPreferences,
-       _supabase = supabase {
-    // Store the first launch's time, so later launches don't each treat
-    // their own start time as the point up to which everything is read.
-    _readAtNotifier.value = _readAtNotifier.value;
-  }
+       _supabase = supabase;
 
   final SharedPreferencesService _sharedPreferences;
 
