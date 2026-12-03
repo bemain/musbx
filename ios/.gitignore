@@ -32,3 +32,7 @@ Runner/GeneratedPluginRegistrant.*
 !default.mode2v3
 !default.pbxuser
 !default.perspectivev3
+
+# Flutter pins plugin versions in pubspec.lock; a committed SwiftPM lock goes stale
+# on plugin upgrades and crashes Xcode during package resolution.
+**/xcshareddata/swiftpm/Package.resolved
